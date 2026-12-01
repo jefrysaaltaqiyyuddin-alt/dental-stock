@@ -253,11 +253,10 @@ export default function TransactionForm({
               <span className="text-[#DC2626]">*</span>
             </label>
             <input
-              type="number"
+              type="text"
               inputMode="numeric"
-              min={1}
-              max={!isIncoming && selectedItem ? selectedItem.current_stock : undefined}
-              step={1}
+              pattern="[0-9]*"
+              placeholder="1"
               value={quantity}
               onChange={(e) => {
                 const val = e.target.value;

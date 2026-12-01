@@ -174,10 +174,9 @@ export default function PengaturanPage() {
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-2">
                           <input
-                            type="number"
+                            type="text"
                             inputMode="numeric"
-                            min={0}
-                            step={1}
+                            pattern="[0-9]*"
                             placeholder="0"
                             value={draftStr}
                             onChange={(e) => {

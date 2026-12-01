@@ -200,10 +200,9 @@ export default function ItemModal({
                 Jumlah Awal <span className="text-[#DC2626]">*</span>
               </label>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={0}
-                step={1}
+                pattern="[0-9]*"
                 placeholder="0"
                 value={initialStockText}
                 onChange={(e) => {
@@ -227,10 +226,9 @@ export default function ItemModal({
                 Batas Minimum Stok (Notifikasi)
               </label>
               <input
-                type="number"
+                type="text"
                 inputMode="numeric"
-                min={0}
-                step={1}
+                pattern="[0-9]*"
                 placeholder="5"
                 value={minimumStockText}
                 onChange={(e) => {
