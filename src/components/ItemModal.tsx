@@ -11,6 +11,21 @@ interface ItemModalProps {
   onSubmit: (values: ItemFormInput) => Promise<void>;
 }
 
+const UNIT_OPTIONS = [
+  'Box',
+  'Pcs',
+  'Set',
+  'Tube',
+  'Botol',
+  'Pack',
+  'Syringe',
+  'Unit',
+  'Ampul',
+  'Sachet',
+  'Roll',
+  'Lembar',
+];
+
 const DEFAULT_VALUES: ItemFormInput = {
   item_code: '',
   name: '',
@@ -29,6 +44,7 @@ export default function ItemModal({
   onSubmit,
 }: ItemModalProps) {
   const [form, setForm] = useState<ItemFormInput>(DEFAULT_VALUES);
+  const [customUnitMode, setCustomUnitMode] = useState(false);
   const [initialStockText, setInitialStockText] = useState('0');
   const [minimumStockText, setMinimumStockText] = useState('5');
   const [submitting, setSubmitting] = useState(false);
@@ -49,10 +65,14 @@ export default function ItemModal({
         });
         setInitialStockText(String(editingItem.initial_stock));
         setMinimumStockText(String(editingItem.minimum_stock));
+        setCustomUnitMode(
+          Boolean(editingItem.unit && !UNIT_OPTIONS.includes(editingItem.unit))
+        );
       } else {
         setForm(DEFAULT_VALUES);
         setInitialStockText('');
         setMinimumStockText('5');
+        setCustomUnitMode(false);
       }
       setError(null);
     }
@@ -174,25 +194,37 @@ export default function ItemModal({
               <label className="mb-1.5 block text-xs font-semibold text-slate-700">
                 Satuan <span className="text-[#DC2626]">*</span>
               </label>
-              <input
-                type="text"
-                value={form.unit}
-                onChange={(e) => setForm((p) => ({ ...p, unit: e.target.value }))}
-                placeholder="Box, Pcs, Tube, Botol, Set..."
-                list="satuan-suggestions"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-                required
-              />
-              <datalist id="satuan-suggestions">
-                <option value="Box" />
-                <option value="Pcs" />
-                <option value="Set" />
-                <option value="Tube" />
-                <option value="Botol" />
-                <option value="Pack" />
-                <option value="Syringe" />
-                <option value="Unit" />
-              </datalist>
+              <select
+                value={customUnitMode ? '__OTHER__' : form.unit}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === '__OTHER__') {
+                    setCustomUnitMode(true);
+                    setForm((p) => ({ ...p, unit: '' }));
+                  } else {
+                    setCustomUnitMode(false);
+                    setForm((p) => ({ ...p, unit: val }));
+                  }
+                }}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+              >
+                {UNIT_OPTIONS.map((unitOpt) => (
+                  <option key={unitOpt} value={unitOpt}>
+                    {unitOpt}
+                  </option>
+                ))}
+                <option value="__OTHER__">Lainnya (Ketik Sendiri)</option>
+              </select>
+              {customUnitMode && (
+                <input
+                  type="text"
+                  value={form.unit}
+                  onChange={(e) => setForm((p) => ({ ...p, unit: e.target.value }))}
+                  placeholder="Ketik satuan khusus, mis. Strip, Vial..."
+                  className="mt-2 w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
+                  required
+                />
+              )}
             </div>
 
             <div>
