@@ -29,6 +29,8 @@ export default function ItemModal({
   onSubmit,
 }: ItemModalProps) {
   const [form, setForm] = useState<ItemFormInput>(DEFAULT_VALUES);
+  const [initialStockText, setInitialStockText] = useState('0');
+  const [minimumStockText, setMinimumStockText] = useState('5');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,8 +47,12 @@ export default function ItemModal({
           funding_source: editingItem.funding_source,
           description: editingItem.description || '',
         });
+        setInitialStockText(String(editingItem.initial_stock));
+        setMinimumStockText(String(editingItem.minimum_stock));
       } else {
         setForm(DEFAULT_VALUES);
+        setInitialStockText('');
+        setMinimumStockText('5');
       }
       setError(null);
     }
@@ -70,18 +76,28 @@ export default function ItemModal({
       setError('Satuan barang wajib diisi.');
       return;
     }
-    if (form.initial_stock < 0 || !Number.isInteger(Number(form.initial_stock))) {
+
+    const parsedInitial =
+      initialStockText.trim() === '' ? 0 : Number.parseInt(initialStockText, 10);
+    const parsedMinimum =
+      minimumStockText.trim() === '' ? 0 : Number.parseInt(minimumStockText, 10);
+
+    if (Number.isNaN(parsedInitial) || parsedInitial < 0) {
       setError('Jumlah Awal harus bilangan bulat minimal 0.');
       return;
     }
-    if (form.minimum_stock < 0 || !Number.isInteger(Number(form.minimum_stock))) {
+    if (Number.isNaN(parsedMinimum) || parsedMinimum < 0) {
       setError('Batas Minimum Stok harus bilangan bulat minimal 0.');
       return;
     }
 
     setSubmitting(true);
     try {
-      await onSubmit(form);
+      await onSubmit({
+        ...form,
+        initial_stock: parsedInitial,
+        minimum_stock: parsedMinimum,
+      });
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Gagal menyimpan data barang.');
@@ -185,17 +201,18 @@ export default function ItemModal({
               </label>
               <input
                 type="number"
+                inputMode="numeric"
                 min={0}
                 step={1}
-                value={form.initial_stock}
-                onChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    initial_stock: Number.parseInt(e.target.value || '0', 10),
-                  }))
-                }
+                placeholder="0"
+                value={initialStockText}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === '' || /^\d+$/.test(val)) {
+                    setInitialStockText(val);
+                  }
+                }}
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-                required
               />
               {editingItem && (
                 <p className="mt-1 text-[11px] text-slate-500">
@@ -211,17 +228,18 @@ export default function ItemModal({
               </label>
               <input
                 type="number"
+                inputMode="numeric"
                 min={0}
                 step={1}
-                value={form.minimum_stock}
-                onChange={(e) =>
-                  setForm((p) => ({
-                    ...p,
-                    minimum_stock: Number.parseInt(e.target.value || '0', 10),
-                  }))
-                }
+                placeholder="5"
+                value={minimumStockText}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  if (val === '' || /^\d+$/.test(val)) {
+                    setMinimumStockText(val);
+                  }
+                }}
                 className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
-                required
               />
             </div>
 

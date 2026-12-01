@@ -254,11 +254,17 @@ export default function TransactionForm({
             </label>
             <input
               type="number"
+              inputMode="numeric"
               min={1}
               max={!isIncoming && selectedItem ? selectedItem.current_stock : undefined}
               step={1}
               value={quantity}
-              onChange={(e) => setQuantity(e.target.value)}
+              onChange={(e) => {
+                const val = e.target.value;
+                if (val === '' || /^\d+$/.test(val)) {
+                  setQuantity(val);
+                }
+              }}
               className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               required
             />

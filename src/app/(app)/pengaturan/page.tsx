@@ -17,7 +17,7 @@ import { formatNumber } from '@/utils/format';
 
 export default function PengaturanPage() {
   const [items, setItems] = useState<ItemWithStock[]>([]);
-  const [minStockDrafts, setMinStockDrafts] = useState<Record<string, number>>({});
+  const [minStockDrafts, setMinStockDrafts] = useState<Record<string, string>>({});
   const [savingItemId, setSavingItemId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -30,9 +30,9 @@ export default function PengaturanPage() {
     try {
       const itemList = await fetchInventoryItems(false);
       setItems(itemList);
-      const drafts: Record<string, number> = {};
+      const drafts: Record<string, string> = {};
       itemList.forEach((item) => {
-        drafts[item.id] = item.minimum_stock;
+        drafts[item.id] = String(item.minimum_stock);
       });
       setMinStockDrafts(drafts);
     } catch (err) {
@@ -50,7 +50,8 @@ export default function PengaturanPage() {
   }, [loadSettingsData]);
 
   async function handleSaveMinStock(item: ItemWithStock) {
-    const newValue = minStockDrafts[item.id] ?? item.minimum_stock;
+    const raw = minStockDrafts[item.id] ?? String(item.minimum_stock);
+    const newValue = raw.trim() === '' ? 0 : Math.max(0, Number.parseInt(raw, 10) || 0);
     setSavingItemId(item.id);
     setNotice(null);
     try {
@@ -157,8 +158,10 @@ export default function PengaturanPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {items.map((item) => {
-                  const draftVal = minStockDrafts[item.id] ?? item.minimum_stock;
-                  const changed = draftVal !== item.minimum_stock;
+                  const draftStr = minStockDrafts[item.id] ?? String(item.minimum_stock);
+                  const draftNum =
+                    draftStr.trim() === '' ? 0 : Number.parseInt(draftStr, 10) || 0;
+                  const changed = draftNum !== item.minimum_stock;
                   return (
                     <tr key={item.id} className="hover:bg-slate-50/70">
                       <td className="px-5 py-3 font-mono font-semibold text-[#163B65]">
@@ -172,18 +175,20 @@ export default function PengaturanPage() {
                         <div className="flex items-center gap-2">
                           <input
                             type="number"
+                            inputMode="numeric"
                             min={0}
                             step={1}
-                            value={draftVal}
-                            onChange={(e) =>
-                              setMinStockDrafts((prev) => ({
-                                ...prev,
-                                [item.id]: Math.max(
-                                  0,
-                                  Number.parseInt(e.target.value || '0', 10)
-                                ),
-                              }))
-                            }
+                            placeholder="0"
+                            value={draftStr}
+                            onChange={(e) => {
+                              const val = e.target.value;
+                              if (val === '' || /^\d+$/.test(val)) {
+                                setMinStockDrafts((prev) => ({
+                                  ...prev,
+                                  [item.id]: val,
+                                }));
+                              }
+                            }}
                             className="w-24 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm outline-none focus:border-[#2563EB]"
                           />
                           <span className="text-slate-500">{item.unit}</span>
